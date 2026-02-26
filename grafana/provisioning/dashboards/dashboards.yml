@@ -1,0 +1,17 @@
+# ──────────────────────────────────────────────────────────
+# Provisionamento de Dashboards do Grafana
+# ──────────────────────────────────────────────────────────
+apiVersion: 1
+
+providers:
+  - name: "Zabbix Dashboards"
+    orgId: 1
+    folder: "Zabbix"
+    folderUid: "zabbix"
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

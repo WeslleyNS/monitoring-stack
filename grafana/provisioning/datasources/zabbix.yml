@@ -1,0 +1,37 @@
+apiVersion: 1
+
+datasources:
+  # ──────────────────────────────────────────
+  # VictoriaMetrics — banco de séries temporais
+  # ──────────────────────────────────────────
+  - name: VictoriaMetrics
+    type: prometheus
+    access: proxy
+    url: http://victoriametrics:8428
+    isDefault: true
+    jsonData:
+      httpMethod: POST
+      prometheusType: VictoriaMetrics
+    editable: true
+    version: 1
+
+  # ──────────────────────────────────────────
+  # Zabbix — via plugin (API JSON-RPC)
+  # ──────────────────────────────────────────
+  - name: Zabbix
+    type: alexanderzobnin-zabbix-datasource
+    access: proxy
+    url: http://zabbix-web:8080/api_jsonrpc.php
+    isDefault: false
+    jsonData:
+      username: Admin
+      password: zabbix
+      trends: true
+      trendsFrom: "7d"
+      trendsRange: "4d"
+      cacheTTL: "1h"
+      disableReadOnlyUsersAck: false
+    secureJsonData:
+      password: zabbix
+    editable: true
+    version: 1

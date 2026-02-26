@@ -1,0 +1,30 @@
+# ─── Ambiente ────────────────────────────────────────
+.env
+
+# ─── Docker ──────────────────────────────────────────
+# Não versionar dados persistentes caso existam localmente
+data/
+volumes/
+
+# ─── Sistema Operacional ─────────────────────────────
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ─── Editores ────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ─── Logs ────────────────────────────────────────────
+*.log
+logs/

@@ -1,0 +1,904 @@
+{
+    "title": "Windows Host - Métricas em Tempo Real",
+    "uid": "windows-host-metrics",
+    "description": "CPU, Memória, Disco, Rede e Serviços do Windows Exporter em tempo real",
+    "tags": [
+        "windows",
+        "exporter",
+        "sistema"
+    ],
+    "timezone": "browser",
+    "refresh": "10s",
+    "time": {
+        "from": "now-30m",
+        "to": "now"
+    },
+    "schemaVersion": 38,
+    "version": 1,
+    "graphTooltip": 1,
+    "editable": true,
+    "fiscalYearStartMonth": 0,
+    "links": [],
+    "weekStart": "",
+    "annotations": {
+        "list": []
+    },
+    "templating": {
+        "list": [
+            {
+                "current": {},
+                "hide": 2,
+                "includeAll": false,
+                "label": "Datasource",
+                "multi": false,
+                "name": "DS_VICTORIAMETRICS",
+                "options": [],
+                "query": "prometheus",
+                "refresh": 1,
+                "type": "datasource"
+            }
+        ]
+    },
+    "panels": [
+        {
+            "type": "row",
+            "id": 100,
+            "title": "CPU",
+            "collapsed": false,
+            "gridPos": {
+                "h": 1,
+                "w": 24,
+                "x": 0,
+                "y": 0
+            }
+        },
+        {
+            "id": 1,
+            "title": "CPU - Uso Total (%)",
+            "type": "timeseries",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_VICTORIAMETRICS}"
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 1
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percent",
+                    "min": 0,
+                    "max": 100,
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "custom": {
+                        "lineWidth": 2,
+                        "fillOpacity": 15,
+                        "gradientMode": "opacity"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 60
+                            },
+                            {
+                                "color": "red",
+                                "value": 85
+                            }
+                        ]
+                    }
+                },
+                "overrides": []
+            },
+            "options": {
+                "tooltip": {
+                    "mode": "multi"
+                },
+                "legend": {
+                    "displayMode": "list",
+                    "placement": "bottom"
+                }
+            },
+            "targets": [
+                {
+                    "expr": "100 - (avg by (instance) (rate(windows_cpu_time_total{mode=\"idle\"}[1m])) * 100)",
+                    "legendFormat": "CPU Total %",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "title": "CPU por Modo",
+            "type": "timeseries",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_VICTORIAMETRICS}"
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 1
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percentunit",
+                    "min": 0,
+                    "max": 1,
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "custom": {
+                        "lineWidth": 2,
+                        "fillOpacity": 10
+                    }
+                },
+                "overrides": []
+            },
+            "options": {
+                "tooltip": {
+                    "mode": "multi"
+                },
+                "legend": {
+                    "displayMode": "list",
+                    "placement": "bottom"
+                }
+            },
+            "targets": [
+                {
+                    "expr": "avg by (mode) (rate(windows_cpu_time_total{mode!=\"idle\"}[1m]))",
+                    "legendFormat": "{{ mode }}",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "type": "row",
+            "id": 101,
+            "title": "Memória",
+            "collapsed": false,
+            "gridPos": {
+                "h": 1,
+                "w": 24,
+                "x": 0,
+                "y": 9
+            }
+        },
+        {
+            "id": 10,
+            "title": "Memória - Uso (%)",
+            "type": "gauge",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_VICTORIAMETRICS}"
+            },
+            "gridPos": {
+                "h": 6,
+                "w": 6,
+                "x": 0,
+                "y": 10
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percent",
+                    "min": 0,
+                    "max": 100,
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 70
+                            },
+                            {
+                                "color": "red",
+                                "value": 90
+                            }
+                        ]
+                    }
+                },
+                "overrides": []
+            },
+            "options": {
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "orientation": "auto",
+                "showThresholdLabels": false,
+                "showThresholdMarkers": true
+            },
+            "targets": [
+                {
+                    "expr": "(1 - (windows_os_physical_memory_free_bytes / windows_os_physical_memory_bytes)) * 100",
+                    "legendFormat": "RAM %",
+                    "refId": "A",
+                    "instant": true
+                }
+            ]
+        },
+        {
+            "id": 11,
+            "title": "Memória Disponível",
+            "type": "stat",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_VICTORIAMETRICS}"
+            },
+            "gridPos": {
+                "h": 3,
+                "w": 6,
+                "x": 6,
+                "y": 10
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "bytes",
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "red",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 2147483648
+                            },
+                            {
+                                "color": "green",
+                                "value": 4294967296
+                            }
+                        ]
+                    }
+                },
+                "overrides": []
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "center",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "textMode": "auto"
+            },
+            "targets": [
+                {
+                    "expr": "windows_memory_available_bytes",
+                    "legendFormat": "Disponível",
+                    "refId": "A",
+                    "instant": true
+                }
+            ]
+        },
+        {
+            "id": 12,
+            "title": "Memória - Histórico",
+            "type": "timeseries",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_VICTORIAMETRICS}"
+            },
+            "gridPos": {
+                "h": 6,
+                "w": 12,
+                "x": 12,
+                "y": 10
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "bytes",
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "custom": {
+                        "lineWidth": 2,
+                        "fillOpacity": 15,
+                        "gradientMode": "opacity"
+                    }
+                },
+                "overrides": []
+            },
+            "options": {
+                "tooltip": {
+                    "mode": "multi"
+                },
+                "legend": {
+                    "displayMode": "list",
+                    "placement": "bottom"
+                }
+            },
+            "targets": [
+                {
+                    "expr": "windows_memory_available_bytes",
+                    "legendFormat": "Disponível",
+                    "refId": "A"
+                },
+                {
+                    "expr": "windows_os_physical_memory_free_bytes",
+                    "legendFormat": "Física Livre",
+                    "refId": "B"
+                }
+            ]
+        },
+        {
+            "type": "row",
+            "id": 102,
+            "title": "Disco",
+            "collapsed": false,
+            "gridPos": {
+                "h": 1,
+                "w": 24,
+                "x": 0,
+                "y": 17
+            }
+        },
+        {
+            "id": 20,
+            "title": "Espaço Usado por Volume (%)",
+            "type": "bargauge",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_VICTORIAMETRICS}"
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 18
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percentunit",
+                    "min": 0,
+                    "max": 1,
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 0.7
+                            },
+                            {
+                                "color": "red",
+                                "value": 0.9
+                            }
+                        ]
+                    }
+                },
+                "overrides": []
+            },
+            "options": {
+                "displayMode": "gradient",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "text": {}
+            },
+            "targets": [
+                {
+                    "expr": "1 - (windows_logical_disk_free_bytes{volume!~\"HarddiskVolume.*\"} / windows_logical_disk_size_bytes{volume!~\"HarddiskVolume.*\"})",
+                    "legendFormat": "{{ volume }}",
+                    "refId": "A",
+                    "instant": true
+                }
+            ]
+        },
+        {
+            "id": 21,
+            "title": "Disco I/O - Leitura e Escrita (MB/s)",
+            "type": "timeseries",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_VICTORIAMETRICS}"
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 18
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "Bps",
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "custom": {
+                        "lineWidth": 2,
+                        "fillOpacity": 10
+                    }
+                },
+                "overrides": []
+            },
+            "options": {
+                "tooltip": {
+                    "mode": "multi"
+                },
+                "legend": {
+                    "displayMode": "list",
+                    "placement": "bottom"
+                }
+            },
+            "targets": [
+                {
+                    "expr": "sum(rate(windows_logical_disk_read_bytes_total{volume!~\"HarddiskVolume.*\"}[1m]))",
+                    "legendFormat": "Leitura",
+                    "refId": "A"
+                },
+                {
+                    "expr": "sum(rate(windows_logical_disk_write_bytes_total{volume!~\"HarddiskVolume.*\"}[1m]))",
+                    "legendFormat": "Escrita",
+                    "refId": "B"
+                }
+            ]
+        },
+        {
+            "type": "row",
+            "id": 103,
+            "title": "Rede - Internet em Tempo Real",
+            "collapsed": false,
+            "gridPos": {
+                "h": 1,
+                "w": 24,
+                "x": 0,
+                "y": 26
+            }
+        },
+        {
+            "id": 30,
+            "title": "Download Atual",
+            "type": "stat",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_VICTORIAMETRICS}"
+            },
+            "gridPos": {
+                "h": 4,
+                "w": 6,
+                "x": 0,
+                "y": 27
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "Bps",
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "blue",
+                                "value": null
+                            },
+                            {
+                                "color": "green",
+                                "value": 1048576
+                            },
+                            {
+                                "color": "orange",
+                                "value": 10485760
+                            }
+                        ]
+                    }
+                },
+                "overrides": []
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "center",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "textMode": "auto"
+            },
+            "targets": [
+                {
+                    "expr": "sum(rate(windows_net_bytes_received_total{nic!~\".*isatap.*|.*Loopback.*|.*Virtual.*|.*Bluetooth.*\"}[1m]))",
+                    "legendFormat": "Download",
+                    "refId": "A",
+                    "instant": true
+                }
+            ]
+        },
+        {
+            "id": 31,
+            "title": "Upload Atual",
+            "type": "stat",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_VICTORIAMETRICS}"
+            },
+            "gridPos": {
+                "h": 4,
+                "w": 6,
+                "x": 6,
+                "y": 27
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "Bps",
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "blue",
+                                "value": null
+                            },
+                            {
+                                "color": "green",
+                                "value": 524288
+                            },
+                            {
+                                "color": "orange",
+                                "value": 5242880
+                            }
+                        ]
+                    }
+                },
+                "overrides": []
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "center",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "textMode": "auto"
+            },
+            "targets": [
+                {
+                    "expr": "sum(rate(windows_net_bytes_sent_total{nic!~\".*isatap.*|.*Loopback.*|.*Virtual.*|.*Bluetooth.*\"}[1m]))",
+                    "legendFormat": "Upload",
+                    "refId": "A",
+                    "instant": true
+                }
+            ]
+        },
+        {
+            "id": 32,
+            "title": "Tráfego por Interface (Download / Upload)",
+            "type": "timeseries",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_VICTORIAMETRICS}"
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 27
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "Bps",
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "custom": {
+                        "lineWidth": 2,
+                        "fillOpacity": 10
+                    }
+                },
+                "overrides": []
+            },
+            "options": {
+                "tooltip": {
+                    "mode": "multi"
+                },
+                "legend": {
+                    "displayMode": "list",
+                    "placement": "bottom"
+                }
+            },
+            "targets": [
+                {
+                    "expr": "rate(windows_net_bytes_received_total{nic!~\".*isatap.*|.*Loopback.*|.*Virtual.*|.*Bluetooth.*\"}[1m])",
+                    "legendFormat": "DL {{ nic }}",
+                    "refId": "A"
+                },
+                {
+                    "expr": "rate(windows_net_bytes_sent_total{nic!~\".*isatap.*|.*Loopback.*|.*Virtual.*|.*Bluetooth.*\"}[1m])",
+                    "legendFormat": "UL {{ nic }}",
+                    "refId": "B"
+                }
+            ]
+        },
+        {
+            "id": 33,
+            "title": "Total de Rede (Download + Upload)",
+            "type": "timeseries",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_VICTORIAMETRICS}"
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 31
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "Bps",
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "custom": {
+                        "lineWidth": 2,
+                        "fillOpacity": 20,
+                        "gradientMode": "opacity"
+                    }
+                },
+                "overrides": []
+            },
+            "options": {
+                "tooltip": {
+                    "mode": "multi"
+                },
+                "legend": {
+                    "displayMode": "list",
+                    "placement": "bottom"
+                }
+            },
+            "targets": [
+                {
+                    "expr": "sum(rate(windows_net_bytes_received_total{nic!~\".*isatap.*|.*Loopback.*|.*Virtual.*|.*Bluetooth.*\"}[1m])) + sum(rate(windows_net_bytes_sent_total{nic!~\".*isatap.*|.*Loopback.*|.*Virtual.*|.*Bluetooth.*\"}[1m]))",
+                    "legendFormat": "Total",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "type": "row",
+            "id": 104,
+            "title": "Serviços Windows",
+            "collapsed": false,
+            "gridPos": {
+                "h": 1,
+                "w": 24,
+                "x": 0,
+                "y": 39
+            }
+        },
+        {
+            "id": 40,
+            "title": "Rodando",
+            "type": "stat",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_VICTORIAMETRICS}"
+            },
+            "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 0,
+                "y": 40
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "fixed",
+                        "fixedColor": "green"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            }
+                        ]
+                    }
+                },
+                "overrides": []
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "textMode": "auto"
+            },
+            "targets": [
+                {
+                    "expr": "count(windows_service_state{state=\"running\"})",
+                    "legendFormat": "Rodando",
+                    "refId": "A",
+                    "instant": true
+                }
+            ]
+        },
+        {
+            "id": 41,
+            "title": "Parados (início automático)",
+            "type": "stat",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_VICTORIAMETRICS}"
+            },
+            "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 4,
+                "y": 40
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "red",
+                                "value": 1
+                            }
+                        ]
+                    }
+                },
+                "overrides": []
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "textMode": "auto"
+            },
+            "targets": [
+                {
+                    "expr": "count(windows_service_state{state!=\"running\"})",
+                    "legendFormat": "Parados",
+                    "refId": "A",
+                    "instant": true
+                }
+            ]
+        },
+        {
+            "id": 42,
+            "title": "Lista de Serviços (início automático)",
+            "type": "table",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_VICTORIAMETRICS}"
+            },
+            "gridPos": {
+                "h": 12,
+                "w": 16,
+                "x": 8,
+                "y": 40
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "filterable": true
+                    }
+                },
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "state"
+                        },
+                        "properties": [
+                            {
+                                "id": "custom.displayMode",
+                                "value": "color-background"
+                            },
+                            {
+                                "id": "mappings",
+                                "value": [
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "running": {
+                                                "color": "green",
+                                                "index": 0,
+                                                "text": "rodando"
+                                            },
+                                            "stopped": {
+                                                "color": "red",
+                                                "index": 1,
+                                                "text": "parado"
+                                            },
+                                            "paused": {
+                                                "color": "yellow",
+                                                "index": 2,
+                                                "text": "pausado"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "options": {
+                "frameIndex": 0,
+                "showHeader": true,
+                "sortBy": [
+                    {
+                        "displayName": "state",
+                        "desc": false
+                    }
+                ]
+            },
+            "targets": [
+                {
+                    "expr": "windows_service_state",
+                    "legendFormat": "",
+                    "refId": "A",
+                    "instant": true,
+                    "format": "table"
+                }
+            ],
+            "transformations": [
+                {
+                    "id": "filterFieldsByName",
+                    "options": {
+                        "include": {
+                            "names": [
+                                "name",
+                                "state",
+                                "start_mode"
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}
